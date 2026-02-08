@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurricuForge | Generator</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(to right, #ffecd2, #fcb69f);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            color: #e65100;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .home-btn {
+            position: absolute;
+            top: 25px;
+            right: 25px;
+            padding: 10px 18px;
+            background: #e65100;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: 0.3s;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(230, 81, 0, 0.3);
+        }
+
+        .home-btn:hover {
+            background: #bf4300;
+            transform: translateY(-2px);
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            margin-top: 10px;
+        }
+
+        label {
+            font-weight: 600;
+            color: #444;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 10px;
+            border: 2px solid #eee;
+            background-color: #f9f9f9;
+            font-size: 15px;
+            transition: 0.3s;
+            outline: none;
+        }
+
+        select:focus {
+            border-color: #e65100;
+            background-color: #fff;
+        }
+
+        .generate-btn {
+            grid-column: span 2;
+            margin-top: 25px;
+            padding: 16px;
+            background: #e65100;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.4s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .generate-btn:hover {
+            background: #bf4300;
+            box-shadow: 0 6px 20px rgba(191, 67, 0, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .form {
+                grid-template-columns: 1fr;
+            }
+
+            .generate-btn {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <a href="home.html" class="home-btn">🏠 Home</a>
+        <h2>AI Curriculum Generator 📘</h2>
+        <p class="subtitle">Design professional learning paths in seconds.</p>
+        <div class="form">
+            <div>
+                <label>Course Name</label>
+                <select id="course">
+                    <option value="">Select Course</option>
+                    <option>Artificial Intelligence</option>
+                    <option>Data Science</option>
+                    <option>Generative AI</option>
+                    <option>Web Development</option>
+                    <option>Cybersecurity</option>
+                    <option>Cloud Computing</option>
+                    <option>Blockchain Technology</option>
+                    <option>Machine Learning</option>
+                    <option>Internet of Things (IoT)</option>
+                    <option>Digital Marketing</option>
+                    <option>Software Engineering</option>
+                    <option>Business Analytics</option>
+                </select>
+            </div>
+            <div>
+                <label>Educational Level</label>
+                <select id="level">
+                    <option value="">Select Level</option>
+                    <option>Diploma</option>
+                    <option>Undergraduate</option>
+                    <option>Postgraduate</option>
+                    <option>Professional Certification</option>
+                </select>
+            </div>
+            <div>
+                <label>Domain</label>
+                <select id="domain">
+                    <option value="">Select Domain</option>
+                    <option>Computer Science</option>
+                    <option>Engineering</option>
+                    <option>Information Technology</option>
+                    <option>Data & Analytics</option>
+                    <option>Management & Business</option>
+                    <option>FinTech</option>
+                    <option>Creative Arts & Media</option>
+                </select>
+            </div>
+            <div>
+                <label>Duration</label>
+                <select id="duration">
+                    <option value="">Select Duration</option>
+                    <option value="4">4 Weeks (Intensive)</option>
+                    <option value="6">6 Weeks (Standard)</option>
+                    <option value="8">8 Weeks (Extended)</option>
+                    <option value="10">10 Weeks (Short Semester)</option>
+                    <option value="12">12 Weeks (Full Semester)</option>
+                </select>
+            </div>
+            <button class="generate-btn" onclick="generate()">Forge Curriculum</button>
+        </div>
+    </div>
+    <script>
+        async function generate() {
+            const course = document.getElementById("course").value;
+            const level = document.getElementById("level").value;
+            const domain = document.getElementById("domain").value;
+            const duration = document.getElementById("duration").value;
+
+            if (!course || !level || !domain || !duration) {
+                alert("Please complete all fields to generate your curriculum!");
+                return;
+            }
+
+            const generateBtn = document.querySelector('.generate-btn');
+            generateBtn.innerText = "Forging...";
+            generateBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/generate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ course, level, domain, duration })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Generation failed');
+                }
+
+                const curriculumData = await response.json();
+
+                // Save the full generated data (including topics from backend) to temp storage for the result page
+                localStorage.setItem('tempCurriculum', JSON.stringify(curriculumData));
+                window.location.href = "result.html";
+
+            } catch (error) {
+                console.error(error);
+                alert("Failed to generate curriculum. Please check the backend connection.");
+                generateBtn.innerText = "Forge Curriculum";
+                generateBtn.disabled = false;
+            }
+        }
+    </script>
+</body>
+
+</html>

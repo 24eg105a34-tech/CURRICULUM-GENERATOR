@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QA Login | Curriculum Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="main">
+        <div class="login-grid">
+            <div class="login-image">
+                <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2gePnDdizakqoPjDDs-eA4RxxpCtl4vXkcw&s"
+                    alt="Login Illustration" loading="lazy">
+            </div>
+
+            <div class="login-panel">
+                <h1>Curriculum Generator</h1>
+                <h3>QA Portal Login</h3>
+                <form id="loginForm" action="/login-endpoint" method="POST">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" placeholder="e.g., qa_tester_01" required>
+                    <label for="password">Password:</label>
+                    <div class="password-container">
+                        <input type="password" id="password" name="password" placeholder="Enter your Password" required>
+                    </div>
+                    <div class="wrap">
+                        <button type="submit">Login to Dashboard</button>
+                    </div>
+                </form>
+                <div class="footer-links">
+                    <p>New to the project?
+                        <a href="register.html" class="link-btn">Create an Account</a>
+                    </p>
+                    <p><a href="forgot-password.html">Forgot Password?</a></p>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Intro animation: slide image left and reveal login panel
+        document.addEventListener('DOMContentLoaded', function () {
+            const main = document.querySelector('.main');
+            // If on small screens, skip the sliding intro and show both immediately
+            if (window.innerWidth <= 600) {
+                main.classList.add('animate-in');
+                return;
+            }
+
+            // Start image animation shortly after load, then reveal the panel after 2s
+            setTimeout(() => {
+                main.classList.add('image-anim');
+                // After the image finishes its 2s settle, add the final class to reveal the panel
+                setTimeout(() => {
+                    main.classList.add('animate-in');
+                    // remove the helper class to keep styles consistent
+                    main.classList.remove('image-anim');
+                }, 2200);
+            }, 150);
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', async function (e) {
+            e.preventDefault();
+            const usernameInput = document.getElementById('username').value;
+            const passwordInput = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/api/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: usernameInput, password: passwordInput })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    // Save user info to localStorage for frontend state management
+                    localStorage.setItem('userName', data.user.fullName);
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('isLoggedIn', 'true');
+
+                    alert("Login successful! Welcome " + data.user.fullName);
+                    window.location.href = "home.html";
+                } else {
+                    alert("Login failed: " + (data.error || "Invalid credentials"));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert("An error occurred. Please try again.");
+            }
+        });
+    </script>
+</body>
+
+</html>

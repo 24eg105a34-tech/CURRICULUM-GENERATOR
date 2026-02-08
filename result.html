@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Your AI Curriculum | CurricuForge</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            padding: 40px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 800px;
+            background: white;
+            padding: 40px;
+            border-radius: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #e65100;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .card {
+            background: #fff8f1;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            border-left: 5px solid #e65100;
+        }
+
+        .btn {
+            background: #4f46e5;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 20px;
+            border: none;
+            cursor: pointer;
+        }
+
+        ul {
+            line-height: 1.8;
+            list-style-type: none;
+            padding: 0;
+        }
+
+        li {
+            padding: 10px;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        @media print {
+
+            .btn,
+            .print-btn {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <button class="btn" onclick="window.location.href='generator.html'">⬅ Back to Generator</button>
+        <h1 id="title">Curriculum Result</h1>
+        <div class="card">
+            <h3>📌 Course Details</h3>
+            <p id="details"></p>
+        </div>
+        <div class="card">
+            <h3>🗓 Weekly Learning Roadmap</h3>
+            <ul id="weeksList"></ul>
+        </div>
+        <button class="btn" style="background:#28a745; width:100%;" onclick="saveCurriculum()">💾 Save to
+            Profile</button>
+        <button class="btn" style="background:#0066cc; width:100%; margin-top:8px;" onclick="window.print()">Download
+            PDF / Print 🖨️</button>
+    </div>
+    <script>
+        const data = JSON.parse(localStorage.getItem('tempCurriculum'));
+        if (!data) { window.location.href = "generator.html"; }
+
+        document.getElementById('title').innerText = data.course + " Syllabus";
+        document.getElementById('details').innerText = `Level: ${data.level} | Domain: ${data.domain} | Duration: ${data.duration} Weeks`;
+
+        const list = document.getElementById('weeksList');
+        // Data now comes fully formed from the backend (data.topics)
+        const courseTopics = data.topics || [];
+
+        if (courseTopics.length === 0) {
+            list.innerHTML = "<li>No topics generated.</li>";
+        } else {
+            courseTopics.forEach((topic, index) => {
+                list.innerHTML += `<li><strong>Week ${index + 1}:</strong> ${topic}</li>`;
+            });
+        }
+
+        async function saveCurriculum() {
+            const userEmail = localStorage.getItem('userEmail');
+            if (!userEmail) {
+                alert("You need to be logged in to save curriculums!");
+                return;
+            }
+
+            const curriculum = {
+                user_email: userEmail,
+                course: data.course,
+                level: data.level,
+                domain: data.domain,
+                duration: data.duration,
+                topics: courseTopics,
+                savedDate: new Date().toLocaleDateString()
+            };
+
+            try {
+                const response = await fetch('/api/save', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(curriculum)
+                });
+
+                if (response.ok) {
+                    alert("✅ Curriculum saved to your profile!");
+                    setTimeout(() => {
+                        window.location.href = "profile.html";
+                    }, 500);
+                } else {
+                    alert("Failed to save curriculum.");
+                }
+            } catch (error) {
+                console.error(error);
+                alert("Error saving curriculum.");
+            }
+        }
+    </script>
+</body>
+
+</html>

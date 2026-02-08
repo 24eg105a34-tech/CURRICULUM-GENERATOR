@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>CurricuForge | My Profile</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Navbar */
+        nav {
+            background: #4f46e5;
+            padding: 15px 25px;
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .nav-brand {
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* Profile Card */
+        .container {
+            flex-grow: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .profile-card {
+            background: white;
+            width: 400px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .profile-avatar {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            color: #4f46e5;
+            margin-bottom: 5px;
+        }
+
+        .email-sub {
+            color: #777;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+
+        .info-box {
+            text-align: left;
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border: 1px solid #eee;
+        }
+
+        .info-box label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #4f46e5;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-box p {
+            margin: 5px 0 0;
+            font-size: 16px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .curriculum-section {
+            margin-top: 30px;
+            border-top: 2px solid #eee;
+            padding-top: 20px;
+        }
+
+        .curriculum-section h3 {
+            color: #4f46e5;
+            margin-bottom: 15px;
+        }
+
+        .curriculum-card {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #4f46e5;
+        }
+
+        .curriculum-card h4 {
+            margin: 0 0 8px 0;
+            color: #4f46e5;
+        }
+
+        .curriculum-card p {
+            margin: 5px 0;
+            font-size: 13px;
+            color: #666;
+        }
+
+        .curriculum-date {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            flex-direction: column;
+            margin-top: 10px;
+        }
+
+        .btn {
+            padding: 14px;
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+            border: none;
+            font-size: 15px;
+            transition: 0.3s;
+            width: 100%;
+            text-decoration: none;
+            display: inline-block;
+            box-sizing: border-box;
+        }
+
+        .home-btn {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .home-btn:hover {
+            background: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        .logout-btn {
+            background: #fee2e2;
+            color: #e11d48;
+            text-align: center;
+        }
+
+        .logout-btn:hover {
+            background: #fecaca;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="nav-brand">CurricuForge</div>
+        <div><a href="home.html">🏠 Home</a></div>
+    </nav>
+
+    <div class="container">
+        <div class="profile-card">
+            <div class="profile-avatar">👤</div>
+            <h2 id="display-name">Loading...</h2>
+            <p class="email-sub" id="display-email">email@example.com</p>
+
+            <div class="info-box">
+                <label>Full Name</label>
+                <p id="full-name">--</p>
+            </div>
+            <div class="info-box">
+                <label>Account Email</label>
+                <p id="full-email">--</p>
+            </div>
+
+            <div class="curriculum-section">
+                <h3>📚 Saved Curriculums</h3>
+                <div id="curriculumList">No curriculums saved yet. <a href="generator.html"
+                        style="color: #4f46e5; text-decoration: none; font-weight: bold;">Create one now →</a></div>
+            </div>
+
+            <div class="btn-group">
+                <a href="home.html" class="btn home-btn">Back to Dashboard</a>
+                <button class="btn logout-btn" onclick="logout()">🚪 Logout of Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Logic to populate the profile from storage
+        window.onload = async function () {
+            const name = localStorage.getItem('userName') || "Guest Student";
+            const email = localStorage.getItem('userEmail') || "guest@curricuforge.com";
+
+            document.getElementById('display-name').innerText = name;
+            document.getElementById('display-email').innerText = email;
+            document.getElementById('full-name').innerText = name;
+            document.getElementById('full-email').innerText = email;
+
+            // Load and display saved curriculums from Backend
+            const curriculumList = document.getElementById('curriculumList');
+
+            try {
+                // Check if user is logged in essentially
+                if (email.includes('@')) {
+                    const response = await fetch(`/api/curriculums/${email}`);
+                    if (response.ok) {
+                        const curriculums = await response.json();
+
+                        if (curriculums.length > 0) {
+                            curriculumList.innerHTML = '';
+                            curriculums.forEach((curr) => {
+                                // Backend stores topics as array (parsed in backend before sending)
+                                const topicsStr = curr.topics.slice(0, 3).join(', ') + (curr.topics.length > 3 ? '...' : '');
+                                curriculumList.innerHTML += `
+                                <div class="curriculum-card">
+                                    <h4>${curr.course}</h4>
+                                    <p><strong>Level:</strong> ${curr.level}</p>
+                                    <p><strong>Domain:</strong> ${curr.domain}</p>
+                                    <p><strong>Duration:</strong> ${curr.duration} weeks</p>
+                                    <p><strong>Topics:</strong> ${topicsStr}</p>
+                                    <div class="curriculum-date">📅 Saved on ${curr.savedDate}</div>
+                                </div>
+                            `;
+                            });
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading curriculums:', error);
+                curriculumList.innerHTML = "Error loading saved curriculums.";
+            }
+        };
+
+        // Logout function with redirect to login (index.html)
+        function logout() {
+            if (confirm("Are you sure you want to logout?")) {
+                // Clear specific login data
+                localStorage.removeItem('userName');
+                localStorage.removeItem('userEmail');
+
+                // Redirect to the login page
+                window.location.href = "login.html";
+            }
+        }
+    </script>
+
+</body>
+
+</html>
